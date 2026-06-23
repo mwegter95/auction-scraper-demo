@@ -1,4 +1,4 @@
-/* ── Auction Scraper Console — app.js ───────────────────────────────────── */
+/* ── Auction Scraper Console: app.js ───────────────────────────────────── */
 
 const API = 'https://api.michaelwegter.com/demos/auction-scraper';
 
@@ -57,7 +57,7 @@ function fmtEstimate(lot) {
   const sym = CURRENCY_SYMBOLS[lot.currency] || '$';
   const fmt = n => sym + n.toLocaleString();
   if (lot.estimate_low && lot.estimate_high)
-    return `${fmt(lot.estimate_low)} – ${fmt(lot.estimate_high)}`;
+    return `${fmt(lot.estimate_low)} to ${fmt(lot.estimate_high)}`;
   if (lot.estimate_low) return `${fmt(lot.estimate_low)}+`;
   return `Up to ${fmt(lot.estimate_high)}`;
 }
@@ -145,7 +145,7 @@ function logRateLimit(evt) {
   addLogLine(
     `<span class="log-ts">${ts}</span>` +
     `<span class="log-source ${srcClass}">${evt.source}</span>` +
-    `<span class="log-msg">rate_limit_pause — GET ${escHtml(shortUrl(evt.url))} ` +
+    `<span class="log-msg">rate_limit_pause: GET ${escHtml(shortUrl(evt.url))} ` +
     `→ ${evt.delay_s}s delay (req #${evt.request_count})</span>`
   );
 }
@@ -156,7 +156,7 @@ function logRetry(evt) {
   addLogLine(
     `<span class="log-ts">${ts}</span>` +
     `<span class="log-source ${srcClass}">${evt.source}</span>` +
-    `<span class="log-msg warning">retry ${evt.attempt}/${evt.max_attempts} — backoff ${evt.delay_s}s — ${escHtml(evt.reason)}</span>`
+    `<span class="log-msg warning">retry ${evt.attempt}/${evt.max_attempts}: backoff ${evt.delay_s}s, ${escHtml(evt.reason)}</span>`
   );
 }
 
@@ -166,7 +166,7 @@ function logFlagged(evt) {
   addLogLine(
     `<span class="log-ts">${ts}</span>` +
     `<span class="log-source ${srcClass}">${evt.source}</span>` +
-    `<span class="log-msg warning">⚠ flagged_for_api — ${escHtml(evt.reason.split('.')[0])}.</span>`,
+    `<span class="log-msg warning">⚠ flagged_for_api: ${escHtml(evt.reason.split('.')[0])}.</span>`,
     true
   );
 }
@@ -178,7 +178,7 @@ function logSourceDone(evt) {
   addLogLine(
     `<span class="log-ts">${ts}</span>` +
     `<span class="log-source ${srcClass}">${evt.source}</span>` +
-    `<span class="log-msg">✓ source_done — ${evt.lot_count} lots${note}</span>`
+    `<span class="log-msg">✓ source_done: ${evt.lot_count} lots${note}</span>`
   );
 }
 
@@ -236,7 +236,7 @@ function renderCard(lot) {
     : `<div class="lot-estimate" style="color:var(--text-muted);font-size:12px">Est. N/A</div>`;
 
   const flaggedNote = lot.scraper_notes && lot.scraper_notes.includes('seeded')
-    ? `<div class="flagged-note">⚠ Seeded data — site flagged for API</div>`
+    ? `<div class="flagged-note">⚠ Seeded data, site flagged for API</div>`
     : '';
 
   card.innerHTML = `
@@ -404,7 +404,7 @@ function renderInspectorContent() {
   if (inspectorTab === 'raw_json_ld') {
     data = inspectorLot.raw_json_ld || {};
   } else {
-    // Normalized view — exclude raw_json_ld to keep it clean
+    // Normalized view: exclude raw_json_ld to keep it clean
     const { raw_json_ld, ...clean } = inspectorLot;
     data = clean;
   }
@@ -555,7 +555,7 @@ function listenSSE(jobId) {
       addLogLine(
         `<span class="log-ts">${fmtTs(d.ts)}</span>` +
         `<span class="log-source log-source-${d.source}">${d.source}</span>` +
-        `<span class="log-msg">▶ source_start — tool: ${escHtml(d.tool)}</span>`
+        `<span class="log-msg">▶ source_start: tool: ${escHtml(d.tool)}</span>`
       );
     });
 
@@ -587,7 +587,7 @@ function listenSSE(jobId) {
 
     es.addEventListener('flagged_for_api', e => {
       const d = JSON.parse(e.data);
-      setSourceState(d.source, 'flagged', 'Flagged — API needed');
+      setSourceState(d.source, 'flagged', 'Flagged: API needed');
       logFlagged(d);
     });
 
@@ -608,7 +608,7 @@ function listenSSE(jobId) {
       addLogLine(
         `<span class="log-ts">${fmtTs(d.ts)}</span>` +
         `<span class="log-source" style="color:#8C8780">system</span>` +
-        `<span class="log-msg">✓ job_done — ${d.total_lots} total lots in ${d.elapsed_s}s</span>`
+        `<span class="log-msg">✓ job_done: ${d.total_lots} total lots in ${d.elapsed_s}s</span>`
       );
       finish();
     });
@@ -645,7 +645,7 @@ function finalizeScrape() {
       `${n} from ${SOURCE_LABELS[s] || s}`
     ).join(', ');
     if (datasetSummary) datasetSummary.innerHTML =
-      `<strong>${allLots.length} lots</strong> collected — ${parts}`;
+      `<strong>${allLots.length} lots</strong> collected, ${parts}`;
 
     // Remove placeholder if still there
     const ph = lotsGrid.querySelector('.lots-empty');
